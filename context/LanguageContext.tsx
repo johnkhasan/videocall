@@ -79,6 +79,19 @@ export interface Translations {
   installAppDesc: string;
   installBtn: string;
   dismissBtn: string;
+
+  // Name & call summary
+  joiningAs: string;
+  changeName: string;
+  saveBtn: string;
+  cancelBtn: string;
+  yourName: string;
+  callEndedTitle: string;
+  callTotalDuration: string;
+  participantsDuration: string;
+  stillInCall: string;
+  backHomeBtn: string;
+  rejoinBtn: string;
 }
 
 const translations: Record<Language, Translations> = {
@@ -158,6 +171,17 @@ const translations: Record<Language, Translations> = {
     installAppDesc: "Tezkor kirish uchun asosiy ekranga qoʻshing",
     installBtn: "Oʻrnatish",
     dismissBtn: "Keyinroq",
+    joiningAs: "Siz quyidagi ism bilan qoʻshilasiz",
+    changeName: "Ismni oʻzgartirish",
+    saveBtn: "Saqlash",
+    cancelBtn: "Bekor qilish",
+    yourName: "Ismingiz",
+    callEndedTitle: "Qoʻngʻiroq yakunlandi",
+    callTotalDuration: "Umumiy davomiylik",
+    participantsDuration: "Ishtirokchilar qancha vaqt boʻldi",
+    stillInCall: "hali qoʻngʻiroqda",
+    backHomeBtn: "Bosh sahifa",
+    rejoinBtn: "Qayta qoʻshilish",
   },
   en: {
     appTitle: "Videocall",
@@ -235,6 +259,17 @@ const translations: Record<Language, Translations> = {
     installAppDesc: "Add to Home Screen for a native fullscreen experience",
     installBtn: "Install",
     dismissBtn: "Later",
+    joiningAs: "You will join as",
+    changeName: "Change name",
+    saveBtn: "Save",
+    cancelBtn: "Cancel",
+    yourName: "Your name",
+    callEndedTitle: "Call ended",
+    callTotalDuration: "Total duration",
+    participantsDuration: "Time spent by participants",
+    stillInCall: "still in call",
+    backHomeBtn: "Home",
+    rejoinBtn: "Rejoin",
   },
   ru: {
     appTitle: "Videocall",
@@ -312,6 +347,17 @@ const translations: Record<Language, Translations> = {
     installAppDesc: "Добавьте на главный экран для быстрого доступа",
     installBtn: "Установить",
     dismissBtn: "Позже",
+    joiningAs: "Вы присоединитесь как",
+    changeName: "Изменить имя",
+    saveBtn: "Сохранить",
+    cancelBtn: "Отмена",
+    yourName: "Ваше имя",
+    callEndedTitle: "Звонок завершён",
+    callTotalDuration: "Общая длительность",
+    participantsDuration: "Сколько времени был каждый",
+    stillInCall: "ещё в звонке",
+    backHomeBtn: "На главную",
+    rejoinBtn: "Присоединиться снова",
   },
 };
 

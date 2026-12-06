@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { Mic, MicOff, Video, VideoOff, Copy, Check, Users, Shield, ArrowRight, SwitchCamera } from "lucide-react";
+import { Mic, MicOff, Video, VideoOff, Copy, Check, Users, Shield, ArrowRight, SwitchCamera, Pencil } from "lucide-react";
+import { getSavedName, saveName } from "@/lib/userName";
 import { useLanguage } from "@/context/LanguageContext";
 import LanguageSwitcher from "@/components/ui/LanguageSwitcher";
 
@@ -19,6 +20,18 @@ export default function PreJoinLobby({ roomId, onJoin }: PreJoinLobbyProps) {
   const [hasMultipleCameras, setHasMultipleCameras] = useState(false);
   const [copied, setCopied] = useState(false);
   const [hasPermission, setHasPermission] = useState<boolean | null>(null);
+  // Name saved from a previous visit; when present we skip asking for it
+  const [savedName, setSavedName] = useState("");
+  const [isEditingName, setIsEditingName] = useState(true);
+
+  useEffect(() => {
+    const stored = getSavedName();
+    if (stored) {
+      setSavedName(stored);
+      setUsername(stored);
+      setIsEditingName(false);
+    }
+  }, []);
 
   const videoRef = useRef<HTMLVideoElement>(null);
   const mediaStreamRef = useRef<MediaStream | null>(null);
@@ -124,6 +137,7 @@ export default function PreJoinLobby({ roomId, onJoin }: PreJoinLobbyProps) {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!username.trim()) return;
+    saveName(username);
 
     // Clean up local preview stream before LiveKit takes over
     if (mediaStreamRef.current) {
@@ -263,21 +277,56 @@ export default function PreJoinLobby({ roomId, onJoin }: PreJoinLobbyProps) {
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-3.5 sm:space-y-4">
-              <div>
-                <label htmlFor="name-input" className="block text-xs font-medium text-zinc-300 mb-1.5">
-                  {t.nameInputLabel}
-                </label>
-                <input
-                  id="name-input"
-                  type="text"
-                  required
-                  placeholder={t.nameInputPlaceholder}
-                  value={username}
-                  onChange={(e) => setUsername(e.target.value)}
-                  className="w-full px-4 py-3 rounded-2xl bg-zinc-800/80 border border-white/10 text-white placeholder-zinc-500 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500 transition"
-                  autoFocus
-                />
-              </div>
+              {isEditingName ? (
+                <div>
+                  <label htmlFor="name-input" className="block text-xs font-medium text-zinc-300 mb-1.5">
+                    {t.nameInputLabel}
+                  </label>
+                  <input
+                    id="name-input"
+                    type="text"
+                    required
+                    maxLength={40}
+                    placeholder={t.nameInputPlaceholder}
+                    value={username}
+                    onChange={(e) => setUsername(e.target.value)}
+                    className="w-full px-4 py-3 rounded-2xl bg-zinc-800/80 border border-white/10 text-white placeholder-zinc-500 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500 transition"
+                    autoFocus
+                  />
+                  {savedName && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setUsername(savedName);
+                        setIsEditingName(false);
+                      }}
+                      className="mt-1.5 text-xs text-zinc-400 hover:text-white transition"
+                    >
+                      {t.cancelBtn}
+                    </button>
+                  )}
+                </div>
+              ) : (
+                <div>
+                  <span className="block text-xs font-medium text-zinc-300 mb-1.5">{t.joiningAs}</span>
+                  <div className="w-full px-4 py-2.5 rounded-2xl bg-zinc-800/80 border border-white/10 flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <div className="w-8 h-8 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-sm font-semibold shrink-0">
+                        {username.charAt(0).toUpperCase()}
+                      </div>
+                      <span className="text-sm font-medium text-white truncate">{username}</span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setIsEditingName(true)}
+                      className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-medium bg-white/10 hover:bg-white/20 text-white transition active:scale-95 shrink-0"
+                    >
+                      <Pencil className="w-3.5 h-3.5" />
+                      <span>{t.changeName}</span>
+                    </button>
+                  </div>
+                </div>
+              )}
 
               <button
                 type="submit"

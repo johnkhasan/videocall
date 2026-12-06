@@ -2,13 +2,16 @@
 
 import React, { useState } from "react";
 import PreJoinLobby from "@/components/facetime/PreJoinLobby";
-import FaceTimeRoom from "@/components/facetime/FaceTimeRoom";
+import FaceTimeRoom, { CallSummaryData } from "@/components/facetime/FaceTimeRoom";
+import CallSummary from "@/components/facetime/CallSummary";
+import { useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 
 export default function RoomPage({ params }: { params: { roomId: string } }) {
   const { roomId } = params;
   const { t } = useLanguage();
+  const router = useRouter();
 
   const [username, setUsername] = useState<string | null>(null);
   const [token, setToken] = useState<string | null>(null);
@@ -16,6 +19,13 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
   const [facingMode, setFacingMode] = useState<"user" | "environment">("user");
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [summary, setSummary] = useState<CallSummaryData | null>(null);
+
+  const handleCallEnd = (data: CallSummaryData) => {
+    setToken(null);
+    setWsUrl(null);
+    setSummary(data);
+  };
 
   const handleJoin = async (
     name: string,
@@ -81,7 +91,18 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
     );
   }
 
-  // State 3: Active FaceTime Room
+  // State 3: Call ended — per-participant duration summary
+  if (summary) {
+    return (
+      <CallSummary
+        summary={summary}
+        onHome={() => router.push("/")}
+        onRejoin={() => setSummary(null)}
+      />
+    );
+  }
+
+  // State 4: Active FaceTime Room
   if (token && wsUrl && username) {
     return (
       <FaceTimeRoom
@@ -90,10 +111,11 @@ export default function RoomPage({ params }: { params: { roomId: string } }) {
         roomId={roomId}
         username={username}
         initialFacingMode={facingMode}
+        onCallEnd={handleCallEnd}
       />
     );
   }
 
-  // State 4: Pre-join Lobby
+  // State 5: Pre-join Lobby
   return <PreJoinLobby roomId={roomId} onJoin={handleJoin} />;
 }

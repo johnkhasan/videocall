@@ -1,5 +1,6 @@
 import { AccessToken } from "livekit-server-sdk";
 import { NextRequest, NextResponse } from "next/server";
+import { nanoid } from "nanoid";
 
 export async function GET(req: NextRequest) {
   const room = req.nextUrl.searchParams.get("room");
@@ -18,7 +19,8 @@ export async function GET(req: NextRequest) {
 
   try {
     const at = new AccessToken(apiKey, apiSecret, {
-      identity: username,
+      // Unique identity so two people with the same name don't kick each other out
+      identity: `${username}-${nanoid(6)}`,
       name: username,
     });
 
@@ -28,6 +30,7 @@ export async function GET(req: NextRequest) {
       canPublish: true,
       canSubscribe: true,
       canPublishData: true,
+      canUpdateOwnMetadata: true, // allows renaming yourself during the call
     });
 
     const token = await at.toJwt();
